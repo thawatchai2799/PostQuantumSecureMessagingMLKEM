@@ -51,6 +51,9 @@ artifact_cost.py         Training time of the pre-shared Huffman tables and zstd
                          dictionaries per domain -> artifact_cost.csv (copy in data/)
 init_cost.c              One-time start-up cost of each codec on the host
                          -> data/init_cost.txt
+eval_slices_c4c5.py      Five-slice payload robustness for C4 and C5 (slices at
+                         five positions of each source) -> results_slices_c4.csv,
+                         results_slices_c5.csv, summary_slices.txt (copies in data/)
 bench_main.c             CLI driver for the C codecs (encode/decode/time)
 s2_tables.h              Auto-generated canonical Huffman tables (do not edit)
 gen_s2_tables.py         Regenerates s2_tables.h from the training corpora
@@ -347,6 +350,34 @@ has built libzstd and the heatshrink objects:
 
 The outputs used in the paper are `data/init_cost.txt` and
 `data/artifact_cost.csv`.
+
+## Five-slice payload robustness for C4 and C5
+
+The payload tables for the robustness corpora use one slice per length
+(`eval_c4.py`). `eval_slices_c4c5.py` repeats the five-slice analysis that
+`make_slices.py` provides for C1-C3: K = 5 disjoint slices per length, taken
+at several positions of each source, evaluated with exactly the scheme
+construction of `eval_c4.py`.
+
+- C5: slice k starts at kept line 0, 400,000, 800,000, 1,200,000 and 1,600,000
+  of the Intel Lab file (same 8-field rule as `make_c5_intel.py`), i.e. on
+  different days and motes of the five-week trace. Every slice lies outside the
+  training split (kept lines 1,000,000 onward); slice 0 is byte-identical to
+  `corpus_c5/`. `data/c5_slices_PROVENANCE.txt` records the source hash and the
+  line range of every slice.
+- C4: the seeded generator stream (seed 20260830) continued past the original
+  test pool; slice k is the k-th window of 23,000 characters after the
+  30,000-character training prefix. Slice 0 is byte-identical to `corpus_c4/`.
+
+Slice 0 of each corpus reproduces `results_c4.csv` / `results_c5.csv` exactly.
+
+    python3 eval_slices_c4c5.py            # needs data.txt.gz for C5 (or --skip-c5)
+
+Outputs: `results_slices_c4.csv`, `results_slices_c5.csv` (corpus, slice,
+start, length, scheme, zstandard_version, encoded_bytes, bpc, s1_dropped,
+roundtrip) and `summary_slices.txt` (per corpus and length: on how many of the
+5 slices each scheme's payload is smaller than S2-dom's, and the bits/char range
+of every scheme). The copies used in the paper are in `data/`.
 
 ## S1 made lossless (S1-x)
 
