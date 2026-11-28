@@ -1,0 +1,9 @@
+source: Intel Berkeley Research Lab data set, file data.txt.gz
+source sha256: d99288c8f406ca6604d359ceaa0d8adfffa79e7095061a1e27dc4399f48c7225
+rule: keep lines with 8 fields, file order, single-space join (as make_c5_intel.py)
+slice 0: kept lines 0..323 (324 lines, 20260 chars)
+slice 1: kept lines 400000..400303 (304 lines, 20236 chars)
+slice 2: kept lines 800000..800303 (304 lines, 20216 chars)
+slice 3: kept lines 1200000..1200300 (301 lines, 20237 chars)
+slice 4: kept lines 1600000..1600304 (305 lines, 20264 chars)
+training split (s2_train_c5.txt): kept lines 1000000 onward; no slice overlaps it
