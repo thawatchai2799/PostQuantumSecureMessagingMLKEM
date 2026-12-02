@@ -13,7 +13,7 @@ Outputs (in --outdir):
     fig_rq1_bpc.{png,pdf}        bits/char vs message length, per corpus
     fig_rq2_decoder.{png,pdf}    C-codec latency vs length: S1 and S2 encode,
                                  S2 decode with bit-serial vs table-driven decoder
-    fig_rq3_tradeoff.{png,pdf}   payload vs computation trade-off at 5,000
+    fig_rq3_tradeoff.{png,pdf}   payload vs computation trade-off at 5000
                                  chars, every scheme timed in C, one panel
                                  per primary corpus, every point labeled
 """
@@ -28,6 +28,21 @@ import matplotlib.pyplot as plt
 import pandas as pd
 
 ENTROPY_54 = 5.755  # log2(54)
+
+def log_tick_formatter():
+    """Plain-text 10^k labels whose exponent uses the Unicode minus sign (U+2212)."""
+    import math
+    from matplotlib.ticker import FuncFormatter
+    SUP = str.maketrans("0123456789-", "\u2070\u00b9\u00b2\u00b3\u2074\u2075\u2076\u2077\u2078\u2079\u207b")
+    def fmt(v, pos):
+        if v <= 0:
+            return ""
+        k = round(math.log10(v))
+        if abs(v - 10 ** k) / v > 1e-6:
+            return ""
+        return "10" + str(k).translate(SUP)
+    return FuncFormatter(fmt)
+
 
 
 def place_labels(fig, ax, pts):
@@ -129,6 +144,8 @@ def main() -> int:
                 ax.plot(g["length"], g["us"], stl, color=col, label=label, ms=4, lw=1.3)
         ax.set_xscale("log")
         ax.set_yscale("log")
+        ax.xaxis.set_major_formatter(log_tick_formatter())
+        ax.yaxis.set_major_formatter(log_tick_formatter())
         ax.set_title(titles[c], fontsize=10)
         ax.set_xlabel("message length (chars)")
         ax.grid(alpha=0.3, which="both")
@@ -140,7 +157,7 @@ def main() -> int:
     plt.savefig(o / "fig_rq2_decoder.png", dpi=200)
     plt.savefig(o / "fig_rq2_decoder.pdf")
 
-    # ---- Figure 3: trade-off at 5,000 characters, every scheme timed in C ----
+    # ---- Figure 3: trade-off at 5000 characters, every scheme timed in C ----
     # One panel per corpus; every point carries its own label, placed by a
     # small deterministic search so that labels overlap neither each other
     # nor the points.
@@ -163,6 +180,7 @@ def main() -> int:
                            edgecolors="k", linewidths=0.4)
                 pts.append((b[0], e[0] + dd[0], short, col))
         ax.set_yscale("log")
+        ax.yaxis.set_major_formatter(log_tick_formatter())
         ax.set_xlim(0.5, 10.8)
         ax.set_ylim(0.03, 4e4)
         ax.set_title(titles[c], fontsize=12)
@@ -170,7 +188,7 @@ def main() -> int:
         ax.grid(alpha=0.3, which="major")
         place_labels(fig, ax, pts)
     axes[0].set_ylabel("encode + decode median latency, µs", fontsize=11)
-    fig.suptitle("Payload vs computation at 5,000 characters (all schemes timed in C)", fontsize=12)
+    fig.suptitle("Payload vs computation at 5000 characters (all schemes timed in C)", fontsize=12)
     plt.tight_layout()
     plt.savefig(o / "fig_rq3_tradeoff.png", dpi=200)
     plt.savefig(o / "fig_rq3_tradeoff.pdf")
